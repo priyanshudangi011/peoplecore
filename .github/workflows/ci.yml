@@ -1,0 +1,54 @@
+name: PeopleCore CI/CD Quality Gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  typescript-gates:
+    name: TypeScript Build, Typecheck & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npm run db:generate
+      - run: npm run build:shared
+      - run: npm run build:db
+      - run: npm run build:api
+      - run: npm run build:web
+      - run: npm run typecheck
+      - run: npm test
+
+  python-gates:
+    name: Python Payroll Engine, Analytics & AI Golden Evals
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Payroll Engine Tests
+        working-directory: services/payroll-engine
+        run: |
+          pip install -r requirements.txt
+          pytest -v
+      - name: Workforce Analytics, RAG & Golden Evals
+        working-directory: services/workforce-analytics
+        run: |
+          pip install -r requirements.txt
+          pytest -v
+          PYTHONPATH=. python evals/golden_evals.py
+
+  docker-build-gate:
+    name: Docker Image Builds
+    runs-on: ubuntu-latest
+    needs: [typescript-gates, python-gates]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build

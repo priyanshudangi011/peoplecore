@@ -1,0 +1,163 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: peoplecore-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-peoplecore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-peoplecore_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-peoplecore}
+    volumes:
+      - peoplecore_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-peoplecore} -d ${POSTGRES_DB:-peoplecore}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - peoplecore_internal
+    ports:
+      - "5433:5432"
+
+  redis:
+    image: redis:7-alpine
+    container_name: peoplecore-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - peoplecore_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - peoplecore_internal
+    ports:
+      - "6380:6379"
+
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: peoplecore-migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplecore}:${POSTGRES_PASSWORD:-peoplecore_dev}@postgres:5432/${POSTGRES_DB:-peoplecore}
+    command: sh -c "npx prisma db push --schema=packages/database/prisma/schema.prisma --skip-generate && npx tsx packages/database/src/seed.ts"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - peoplecore_internal
+    restart: "no"
+
+  payroll-engine:
+    build:
+      context: ./services/payroll-engine
+    container_name: peoplecore-payroll-engine
+    environment:
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-service-token-change-in-prod}
+    networks:
+      - peoplecore_internal
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+
+  workforce-analytics:
+    build:
+      context: ./services/workforce-analytics
+    container_name: peoplecore-workforce-analytics
+    environment:
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-service-token-change-in-prod}
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    networks:
+      - peoplecore_internal
+    ports:
+      - "8002:8002"
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: peoplecore-api
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplecore}:${POSTGRES_PASSWORD:-peoplecore_dev}@postgres:5432/${POSTGRES_DB:-peoplecore}
+      REDIS_URL: redis://redis:6379
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-docker-access-secret-peoplecore-change-in-prod-32chars}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-docker-refresh-secret-peoplecore-change-in-prod-32chars}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-service-token-change-in-prod}
+      PAYROLL_SERVICE_URL: http://payroll-engine:8001
+      ANALYTICS_SERVICE_URL: http://workforce-analytics:8002
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      STORAGE_DIR: /app/storage
+    volumes:
+      - peoplecore_storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      payroll-engine:
+        condition: service_started
+      workforce-analytics:
+        condition: service_started
+    networks:
+      - peoplecore_internal
+    ports:
+      - "4000:4000"
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: peoplecore-worker
+    command: ["node", "apps/api/dist/worker.js"]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-peoplecore}:${POSTGRES_PASSWORD:-peoplecore_dev}@postgres:5432/${POSTGRES_DB:-peoplecore}
+      REDIS_URL: redis://redis:6379
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-docker-access-secret-peoplecore-change-in-prod-32chars}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-docker-refresh-secret-peoplecore-change-in-prod-32chars}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-dev-internal-service-token-change-in-prod}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    networks:
+      - peoplecore_internal
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    container_name: peoplecore-web
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    depends_on:
+      - api
+    networks:
+      - peoplecore_internal
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
+volumes:
+  peoplecore_pgdata:
+  peoplecore_redisdata:
+  peoplecore_storage:
+
+networks:
+  peoplecore_internal:
+    driver: bridge

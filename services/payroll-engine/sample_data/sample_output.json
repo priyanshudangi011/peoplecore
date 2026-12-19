@@ -1,0 +1,234 @@
+{
+  "organization_id": "cli-org",
+  "period_year": 2026,
+  "period_month": 12,
+  "calendar_days": 31,
+  "currency": "INR",
+  "rule_version_code": "EDU-RULE-2026-V1",
+  "input_snapshot_hash": "cc30cde770d898bb66cb15b6548ed726bd972f7dc8a755db11a4554089c81914",
+  "employee_count": 3,
+  "total_gross": "348765.63",
+  "total_deductions": "25325.38",
+  "total_net": "323440.25",
+  "disclaimer": "Educational payroll rules only. Not statutory tax or labor-law compliance.",
+  "entries": [
+    {
+      "employee_id": "emp-001",
+      "employee_code": "PC-0001",
+      "basic_salary": "110000.00",
+      "allowances_total": "40500.00",
+      "overtime_pay": "2062.50",
+      "bonus_pay": "0.00",
+      "unpaid_leave_deduction": "0.00",
+      "edu_deduction": "7628.13",
+      "fixed_deduction": "1500.00",
+      "deductions_total": "9128.13",
+      "gross_pay": "152562.50",
+      "net_pay": "143434.37",
+      "overtime_minutes": 120,
+      "unpaid_leave_days": "0.00",
+      "currency": "INR",
+      "line_items": [
+        {
+          "component_code": "BASIC",
+          "component_name": "Basic Salary",
+          "component_type": "EARNING",
+          "amount": "110000.00",
+          "formula_note": "Monthly base salary"
+        },
+        {
+          "component_code": "HRA",
+          "component_name": "House Rent Allowance",
+          "component_type": "ALLOWANCE",
+          "amount": "33000.00",
+          "formula_note": "Configured allowance"
+        },
+        {
+          "component_code": "TRANS",
+          "component_name": "Transport Allowance",
+          "component_type": "ALLOWANCE",
+          "amount": "4000.00",
+          "formula_note": "Configured allowance"
+        },
+        {
+          "component_code": "OTHER",
+          "component_name": "Other Allowance",
+          "component_type": "ALLOWANCE",
+          "amount": "3500.00",
+          "formula_note": "Configured allowance"
+        },
+        {
+          "component_code": "OT",
+          "component_name": "Overtime Pay",
+          "component_type": "EARNING",
+          "amount": "2062.50",
+          "formula_note": "(120/60) * 687.50 * 1.50"
+        },
+        {
+          "component_code": "EDU_DED",
+          "component_name": "Educational Deduction (5%)",
+          "component_type": "DEDUCTION",
+          "amount": "7628.13",
+          "formula_note": "152562.50 * 0.05"
+        },
+        {
+          "component_code": "FIXED_DED",
+          "component_name": "Fixed Synthetic Deduction",
+          "component_type": "DEDUCTION",
+          "amount": "1500.00",
+          "formula_note": "Configured fixed benefit deduction"
+        }
+      ]
+    },
+    {
+      "employee_id": "emp-002",
+      "employee_code": "PC-0002",
+      "basic_salary": "75000.00",
+      "allowances_total": "30000.00",
+      "overtime_pay": "703.13",
+      "bonus_pay": "5000.00",
+      "unpaid_leave_deduction": "2419.35",
+      "edu_deduction": "5535.16",
+      "fixed_deduction": "1500.00",
+      "deductions_total": "9454.51",
+      "gross_pay": "110703.13",
+      "net_pay": "101248.62",
+      "overtime_minutes": 60,
+      "unpaid_leave_days": "1.00",
+      "currency": "INR",
+      "line_items": [
+        {
+          "component_code": "BASIC",
+          "component_name": "Basic Salary",
+          "component_type": "EARNING",
+          "amount": "75000.00",
+          "formula_note": "Monthly base salary"
+        },
+        {
+          "component_code": "HRA",
+          "component_name": "House Rent Allowance",
+          "component_type": "ALLOWANCE",
+          "amount": "22500.00",
+          "formula_note": "Configured allowance"
+        },
+        {
+          "component_code": "TRANS",
+          "component_name": "Transport Allowance",
+          "component_type": "ALLOWANCE",
+          "amount": "4000.00",
+          "formula_note": "Configured allowance"
+        },
+        {
+          "component_code": "OTHER",
+          "component_name": "Other Allowance",
+          "component_type": "ALLOWANCE",
+          "amount": "3500.00",
+          "formula_note": "Configured allowance"
+        },
+        {
+          "component_code": "OT",
+          "component_name": "Overtime Pay",
+          "component_type": "EARNING",
+          "amount": "703.13",
+          "formula_note": "(60/60) * 468.75 * 1.50"
+        },
+        {
+          "component_code": "BONUS",
+          "component_name": "Bonus",
+          "component_type": "BONUS",
+          "amount": "5000.00",
+          "formula_note": "Approved adjustment bonus"
+        },
+        {
+          "component_code": "LOP_DED",
+          "component_name": "Unpaid Leave Deduction",
+          "component_type": "DEDUCTION",
+          "amount": "2419.35",
+          "formula_note": "(75000.00/31) * 1.00"
+        },
+        {
+          "component_code": "EDU_DED",
+          "component_name": "Educational Deduction (5%)",
+          "component_type": "DEDUCTION",
+          "amount": "5535.16",
+          "formula_note": "110703.13 * 0.05"
+        },
+        {
+          "component_code": "FIXED_DED",
+          "component_name": "Fixed Synthetic Deduction",
+          "component_type": "DEDUCTION",
+          "amount": "1500.00",
+          "formula_note": "Configured fixed benefit deduction"
+        }
+      ]
+    },
+    {
+      "employee_id": "emp-003",
+      "employee_code": "PC-0003",
+      "basic_salary": "60000.00",
+      "allowances_total": "25500.00",
+      "overtime_pay": "0.00",
+      "bonus_pay": "0.00",
+      "unpaid_leave_deduction": "967.74",
+      "edu_deduction": "4275.00",
+      "fixed_deduction": "1500.00",
+      "deductions_total": "6742.74",
+      "gross_pay": "85500.00",
+      "net_pay": "78757.26",
+      "overtime_minutes": 0,
+      "unpaid_leave_days": "0.50",
+      "currency": "INR",
+      "line_items": [
+        {
+          "component_code": "BASIC",
+          "component_name": "Basic Salary",
+          "component_type": "EARNING",
+          "amount": "60000.00",
+          "formula_note": "Monthly base salary"
+        },
+        {
+          "component_code": "HRA",
+          "component_name": "House Rent Allowance",
+          "component_type": "ALLOWANCE",
+          "amount": "18000.00",
+          "formula_note": "Configured allowance"
+        },
+        {
+          "component_code": "TRANS",
+          "component_name": "Transport Allowance",
+          "component_type": "ALLOWANCE",
+          "amount": "4000.00",
+          "formula_note": "Configured allowance"
+        },
+        {
+          "component_code": "OTHER",
+          "component_name": "Other Allowance",
+          "component_type": "ALLOWANCE",
+          "amount": "3500.00",
+          "formula_note": "Configured allowance"
+        },
+        {
+          "component_code": "LOP_DED",
+          "component_name": "Unpaid Leave Deduction",
+          "component_type": "DEDUCTION",
+          "amount": "967.74",
+          "formula_note": "(60000.00/31) * 0.50"
+        },
+        {
+          "component_code": "EDU_DED",
+          "component_name": "Educational Deduction (5%)",
+          "component_type": "DEDUCTION",
+          "amount": "4275.00",
+          "formula_note": "85500.00 * 0.05"
+        },
+        {
+          "component_code": "FIXED_DED",
+          "component_name": "Fixed Synthetic Deduction",
+          "component_type": "DEDUCTION",
+          "amount": "1500.00",
+          "formula_note": "Configured fixed benefit deduction"
+        }
+      ]
+    }
+  ]
+}

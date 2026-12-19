@@ -1,0 +1,166 @@
+openapi: 3.1.0
+info:
+  title: PeopleCore HRMS API
+  version: 1.0.0
+  description: |
+    Employee Lifecycle, Attendance, Leave & Payroll Platform API.
+    Student: Priyanshu Dangi. Uses synthetic educational data only.
+servers:
+  - url: http://localhost:4000
+    description: Local Express API
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      security: []
+      responses:
+        '200': { description: Healthy }
+  /ready:
+    get:
+      summary: Readiness check (verifies PostgreSQL connectivity)
+      security: []
+      responses:
+        '200': { description: Ready }
+  /metrics:
+    get:
+      summary: Prometheus operational metrics
+      security: []
+      responses:
+        '200': { description: Metrics text exposition }
+  /api/v1/auth/login:
+    post:
+      summary: Authenticate with email & password
+      security: []
+      responses:
+        '200': { description: Returns JWT access token, rotating refresh token, and user profile }
+        '401': { description: Invalid credentials }
+  /api/v1/auth/refresh:
+    post:
+      summary: Rotate refresh token with reuse detection & family revocation
+      security: []
+      responses:
+        '200': { description: Rotated access & refresh tokens }
+  /api/v1/auth/logout:
+    post:
+      summary: Revoke current session & refresh tokens
+      responses:
+        '200': { description: Logged out }
+  /api/v1/auth/me:
+    get:
+      summary: Return current user, role, permissions, and linked employee
+      responses:
+        '200': { description: User profile }
+  /api/v1/dashboard:
+    get:
+      summary: Live role-aware KPI metrics, charts, holidays, and leave balances
+      responses:
+        '200': { description: Dashboard data (payroll total masked unless PAYROLL_SPECIALIST) }
+  /api/v1/employees:
+    get:
+      summary: Paginated employee directory (never returns salary fields)
+      responses:
+        '200': { description: Employee list }
+    post:
+      summary: Create employee with onboarding checklist (HR_OFFICER)
+      responses:
+        '201': { description: Created employee }
+  /api/v1/employees/{id}:
+    patch:
+      summary: Update employee lifecycle status (revokes all sessions on TERMINATED)
+      responses:
+        '200': { description: Updated employee }
+  /api/v1/attendance/clock:
+    post:
+      summary: Record idempotent CLOCK_IN or CLOCK_OUT event (overnight aware)
+      responses:
+        '201': { description: Event recorded }
+  /api/v1/attendance/corrections:
+    get:
+      summary: List attendance correction requests
+      responses:
+        '200': { description: Correction list }
+    post:
+      summary: Submit attendance correction request
+      responses:
+        '201': { description: Correction submitted }
+  /api/v1/leave/balances:
+    get:
+      summary: Get personal leave balances
+      responses:
+        '200': { description: Leave balances }
+  /api/v1/leave/requests:
+    get:
+      summary: List leave requests (self or team/all per role)
+      responses:
+        '200': { description: Leave requests }
+    post:
+      summary: Apply for leave (overlap checked + row-locked balance reservation)
+      responses:
+        '201': { description: Leave request created }
+  /api/v1/leave/requests/{id}/decide:
+    post:
+      summary: Approve or reject leave request transactionally
+      responses:
+        '200': { description: Updated leave request }
+  /api/v1/payroll/payslips/me:
+    get:
+      summary: List authenticated user's own payslips
+      responses:
+        '200': { description: Payslips }
+  /api/v1/payroll/compensation:
+    get:
+      summary: List organization compensation records (PAYROLL_SPECIALIST only)
+      responses:
+        '200': { description: Compensation records }
+        '403': { description: Forbidden for Admin, Manager, HR, Employee }
+  /api/v1/payroll/runs/execute:
+    post:
+      summary: Execute deterministic idempotent payroll run via Python Decimal engine
+      responses:
+        '201': { description: New payroll run calculated }
+        '200': { description: Idempotent replay of existing run }
+  /api/v1/payroll/runs/{id}/transition:
+    post:
+      summary: Transition run stage (REVIEWED -> APPROVED -> FINALIZED)
+      responses:
+        '200': { description: Updated payroll run }
+  /api/v1/payroll/runs/{id}/mock-export:
+    post:
+      summary: Generate idempotent synthetic bank-file CSV export
+      responses:
+        '201': { description: Export generated }
+        '200': { description: Idempotent replay }
+  /api/v1/analytics/workforce:
+    get:
+      summary: Workforce analytics via FastAPI service (payroll masked by role)
+      responses:
+        '200': { description: Analytics summary }
+  /api/v1/ai/chat:
+    post:
+      summary: Grounded AI HR Assistant with RBAC-filtered RAG & citations
+      responses:
+        '200': { description: Assistant reply & citations }
+        '503': { description: Disabled by administrator kill switch }
+  /api/v1/agent/leave/start:
+    post:
+      summary: Start bounded leave workflow agent (pauses for human approval)
+      responses:
+        '201': { description: Agent run checkpoints & approval prompt }
+  /api/v1/agent/approvals/{id}/decide:
+    post:
+      summary: Explicitly approve/reject drafted leave agent write tool
+      responses:
+        '200': { description: Revalidated & submitted transactionally }
+  /api/v1/admin/feature-flags/{key}:
+    put:
+      summary: Toggle feature flag including emergency ai_kill_switch (ADMIN only)
+      responses:
+        '200': { description: Updated flag }

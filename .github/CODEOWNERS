@@ -1,0 +1,6 @@
+# PeopleCore Governance & Code Owners
+* @priyanshudangi011
+/services/payroll-engine/ @priyanshudangi011
+/apps/api/src/services/payroll.service.ts @priyanshudangi011
+/packages/database/prisma/ @priyanshudangi011
+/services/workforce-analytics/evals/ @priyanshudangi011

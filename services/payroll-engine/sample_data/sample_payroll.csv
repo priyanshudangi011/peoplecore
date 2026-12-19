@@ -1,0 +1,4 @@
+employee_id,employee_code,base_salary_monthly,hra_allowance,transport_allowance,other_allowance,overtime_minutes,overtime_hourly_rate,bonus_pay,unpaid_leave_days,fixed_deduction,currency
+emp-001,PC-0001,110000.00,33000.00,4000.00,3500.00,120,687.50,0.00,0.00,1500.00,INR
+emp-002,PC-0002,75000.00,22500.00,4000.00,3500.00,60,468.75,5000.00,1.00,1500.00,INR
+emp-003,PC-0003,60000.00,18000.00,4000.00,3500.00,0,375.00,0.00,0.50,1500.00,INR

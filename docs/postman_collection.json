@@ -1,0 +1,92 @@
+{
+  "info": {
+    "name": "PeopleCore HRMS API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Complete REST collection for PeopleCore (Project 07 — Priyanshu Dangi)"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000" },
+    { "key": "accessToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health & Readiness",
+      "item": [
+        { "name": "Health", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        { "name": "Ready", "request": { "method": "GET", "url": "{{baseUrl}}/ready" } },
+        { "name": "Metrics", "request": { "method": "GET", "url": "{{baseUrl}}/metrics" } }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login (Demo Employee)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"email\":\"demo@peoplecore.demo\",\"password\":\"DemoEval#2026!\"}" },
+            "url": "{{baseUrl}}/api/v1/auth/login"
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payroll Capstone",
+      "item": [
+        {
+          "name": "Execute Payroll Run",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"payrollPeriodId\":\"REPLACE_UUID\",\"ruleVersionCode\":\"EDU-RULE-2026-V1\",\"idempotencyKey\":\"postman-dec-2026-v1\"}"
+            },
+            "url": "{{baseUrl}}/api/v1/payroll/runs/execute"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AI Assistant & Agent",
+      "item": [
+        {
+          "name": "AI Chat",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"message\":\"How many casual leave days are allowed?\",\"language\":\"en\"}" },
+            "url": "{{baseUrl}}/api/v1/ai/chat"
+          }
+        },
+        {
+          "name": "Start Leave Workflow Agent",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"message\":\"Draft 1 day CL\",\"leaveTypeCode\":\"CL\",\"startDate\":\"2026-12-30\",\"endDate\":\"2026-12-30\"}" },
+            "url": "{{baseUrl}}/api/v1/agent/leave/start"
+          }
+        }
+      ]
+    }
+  ]
+}
