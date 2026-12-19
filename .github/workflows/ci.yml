@@ -60,18 +60,18 @@ jobs:
       - name: Generate Prisma client
         run: npm run db:generate
 
-      - name: Apply schema & run idempotent seed (twice to verify idempotency)
-        run: |
-          npx prisma db push --schema=packages/database/prisma/schema.prisma --skip-generate
-          npm run db:seed
-          npm run db:seed
-
       - name: Build all packages & web app
         run: |
           npm run build:shared
           npm run build:db
           npm run build:api
           npm run build:web
+
+      - name: Apply versioned SQL migration & run idempotent seed (twice)
+        run: |
+          npx prisma migrate deploy --schema=packages/database/prisma/schema.prisma
+          npm run db:seed
+          npm run db:seed
 
       - name: Typecheck all workspaces
         run: npm run typecheck
@@ -187,12 +187,12 @@ jobs:
       - name: Build, migrate & seed
         run: |
           npm run db:generate
-          npx prisma db push --schema=packages/database/prisma/schema.prisma --skip-generate
-          npm run db:seed
           npm run build:shared
           npm run build:db
           npm run build:api
           npm run build:web
+          npx prisma migrate deploy --schema=packages/database/prisma/schema.prisma
+          npm run db:seed
 
       - name: Start Python services, Express API & Next.js Web
         run: |
