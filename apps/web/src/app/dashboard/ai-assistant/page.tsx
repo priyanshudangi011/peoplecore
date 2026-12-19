@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bot, CheckCircle2, Send, ShieldAlert, Sparkles, ThumbsDown, ThumbsUp, XCircle } from 'lucide-react';
 import { useApp } from '@/components/Providers';
+import { SafeMarkdown } from '@/components/SafeMarkdown';
 import { apiFetch } from '@/lib/api';
 
 interface ChatMsg {
@@ -160,7 +161,11 @@ export default function AiAssistantPage() {
                     <ShieldAlert className="h-3.5 w-3.5" /> Security Policy Refusal
                   </p>
                 )}
-                <p className="whitespace-pre-wrap">{m.content}</p>
+                {m.role === 'assistant' ? (
+                  <SafeMarkdown content={m.content} />
+                ) : (
+                  <p className="whitespace-pre-wrap">{m.content}</p>
+                )}
                 {m.citations && m.citations.length > 0 && (
                   <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-slate-200/70 pt-2 dark:border-slate-700">
                     {m.citations.map((c, ci) => (
