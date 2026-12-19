@@ -1,0 +1,55 @@
+# PeopleCore Render Blueprint (Free-Tier Ready — Independent Resources Only)
+# Do NOT reuse WorkSphere, MediCore, MarketSphere, EduSphere, or ClientSphere databases or Redis.
+services:
+  - type: web
+    name: peoplecore-python-unified
+    env: python
+    plan: free
+    rootDir: services
+    buildCommand: pip install -r payroll-engine/requirements.txt
+    startCommand: uvicorn unified_app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: INTERNAL_SERVICE_TOKEN
+        generateValue: true
+      - key: AI_PROVIDER
+        value: mock
+
+  - type: web
+    name: peoplecore-api
+    env: node
+    plan: free
+    buildCommand: npm install && npm run db:generate && npm run build:shared && npm run build:db && npm run build:api
+    startCommand: npx prisma migrate deploy --schema=packages/database/prisma/schema.prisma && npm run db:seed && node apps/api/dist/server.js
+    healthCheckPath: /ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # Provide independent Neon/Supabase/Render Postgres URL with ?sslmode=require
+      - key: REDIS_URL
+        sync: false # Provide independent Upstash Redis URL with rediss:// TLS
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: INTERNAL_SERVICE_TOKEN
+        sync: false
+      - key: PAYROLL_SERVICE_URL
+        sync: false # https://peoplecore-python-unified.onrender.com/payroll
+      - key: ANALYTICS_SERVICE_URL
+        sync: false # https://peoplecore-python-unified.onrender.com/analytics
+      - key: CORS_ORIGINS
+        sync: false # https://<your-frontend-url>
+
+  - type: web
+    name: peoplecore-web
+    env: node
+    plan: free
+    buildCommand: npm install && npm run build:web
+    startCommand: npm run start --workspace=@peoplecore/web
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_PUBLIC_API_URL
+        sync: false # https://peoplecore-api.onrender.com

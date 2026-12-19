@@ -90,20 +90,9 @@ jobs:
 
       - name: Encrypted backup & isolated restore verification drill
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client openssl
-          chmod +x docker/backup.sh
-          ./docker/backup.sh
-          ENC_FILE=$(ls backups/*.dump.enc | head -n 1)
-          openssl enc -d -aes-256-cbc -pbkdf2 -in "$ENC_FILE" -out backups/restore.dump -pass env:BACKUP_PASSPHRASE
-          PGPASSWORD=ci_test_password createdb -h localhost -U peoplecore peoplecore_restore
-          PGPASSWORD=ci_test_password pg_restore -h localhost -U peoplecore -d peoplecore_restore --no-owner --no-privileges backups/restore.dump
-          echo "=== Comparing source vs restored counts & payroll totals ==="
-          SRC=$(PGPASSWORD=ci_test_password psql -h localhost -U peoplecore -d peoplecore_ci -t -A -c "SELECT (SELECT count(*) FROM \"Employee\"), (SELECT count(*) FROM \"AttendanceRecord\"), (SELECT coalesce(sum(\"totalNet\"),0) FROM \"PayrollRun\");")
-          DST=$(PGPASSWORD=ci_test_password psql -h localhost -U peoplecore -d peoplecore_restore -t -A -c "SELECT (SELECT count(*) FROM \"Employee\"), (SELECT count(*) FROM \"AttendanceRecord\"), (SELECT coalesce(sum(\"totalNet\"),0) FROM \"PayrollRun\");")
-          echo "SOURCE: $SRC"
-          echo "RESTORED: $DST"
-          test "$SRC" = "$DST"
-          echo "Backup & isolated restore match verified!"
+          PG_CID=$(docker ps -qf "ancestor=postgres:16-alpine" | head -n 1)
+          docker cp docker/verify_backup_restore.sh "$PG_CID":/tmp/verify_backup_restore.sh
+          docker exec -e PGDATABASE=peoplecore_ci "$PG_CID" sh -c "sed -i 's/-d peoplecore /-d peoplecore_ci /g' /tmp/verify_backup_restore.sh && sed -i 's/\r$//' /tmp/verify_backup_restore.sh && sh /tmp/verify_backup_restore.sh"
 
   python-gates:
     name: Python Payroll Engine, Analytics & AI Golden Evals
@@ -183,6 +172,7 @@ jobs:
           npm install --no-save playwright
           npx playwright install --with-deps chromium
           pip install -r services/payroll-engine/requirements.txt
+          pip install -r services/workforce-analytics/requirements.txt
 
       - name: Build, migrate & seed
         run: |
