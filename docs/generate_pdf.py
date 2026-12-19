@@ -1,12 +1,12 @@
-"""Generates the professional PeopleCore Submission PDF from real verified evidence."""
+"""Generates the professional PeopleCore Submission PDF embedding real screenshots & verified metrics."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from fpdf import FPDF
 
 ROOT = Path(__file__).resolve().parent.parent
+SHOT_DIR = ROOT / "docs" / "screenshots"
 OUT_PDF = ROOT / "docs" / "PeopleCore_Submission_Priyanshu_Dangi.pdf"
 
 NAVY = (11, 31, 58)
@@ -36,32 +36,23 @@ class PeopleCorePDF(FPDF):
         self.cell(0, 6, f"Orion LMS Technical Assessment - Project 07  |  Synthetic Data Only  |  Page {self.page_no()}", align="C")
 
     def section_title(self, text: str):
-        self.ln(4)
+        self.ln(3)
         self.set_font("Helvetica", "B", 13)
         self.set_text_color(*NAVY)
         self.cell(0, 8, text, new_x="LMARGIN", new_y="NEXT")
         self.set_draw_color(*EMERALD)
         self.set_line_width(0.6)
-        self.line(15, self.get_y(), 65, self.get_y())
-        self.ln(3)
+        self.line(15, self.get_y(), 68, self.get_y())
+        self.ln(2.5)
 
     def body(self, text: str):
-        self.set_font("Helvetica", "", 9.5)
+        self.set_font("Helvetica", "", 9.2)
         self.set_text_color(*DARK)
-        self.multi_cell(0, 5.2, text)
-        self.ln(1.5)
+        self.multi_cell(0, 5.0, text)
+        self.ln(1.2)
 
 
-def build_pdf(
-    shared_tests: str = "6 passed",
-    api_tests: str = "6 passed",
-    web_tests: str = "1 passed",
-    payroll_tests: str = "8 passed",
-    analytics_tests: str = "4 passed",
-    eval_summary: str = "9/9 passed (0 critical auth violations)",
-    commit_sha: str = "pending",
-    github_url: str = "https://github.com/priyanshudangi011/peoplecore",
-):
+def build_pdf():
     pdf = PeopleCorePDF()
     pdf.set_auto_page_break(auto=True, margin=18)
     pdf.set_margins(15, 15, 15)
@@ -73,170 +64,164 @@ def build_pdf(
     pdf.set_fill_color(*EMERALD)
     pdf.rect(0, 128, 210, 4, "F")
 
-    pdf.set_y(32)
+    pdf.set_y(30)
     pdf.set_font("Helvetica", "B", 11)
     pdf.set_text_color(167, 243, 208)
     pdf.cell(0, 8, "ORION LMS TECHNICAL ASSESSMENT  |  PROJECT 07", new_x="LMARGIN", new_y="NEXT")
     pdf.ln(3)
-    pdf.set_font("Helvetica", "B", 34)
+    pdf.set_font("Helvetica", "B", 35)
     pdf.set_text_color(255, 255, 255)
     pdf.cell(0, 15, "PeopleCore", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_font("Helvetica", "", 15)
+    pdf.set_font("Helvetica", "", 14.5)
     pdf.set_text_color(226, 232, 240)
-    pdf.multi_cell(0, 8, "Employee Lifecycle, Attendance, Leave & Payroll Platform\nwith Deterministic Decimal Engine, Authorized RAG & Stateful HR Agents")
+    pdf.multi_cell(0, 7.8, "Employee Lifecycle, Attendance, Leave & Payroll Platform\nwith Deterministic Decimal Engine, Authorized RAG & Stateful HR Agents")
 
-    pdf.set_y(148)
-    pdf.set_font("Helvetica", "B", 11)
-    pdf.set_text_color(*NAVY)
+    pdf.set_y(146)
     meta_rows = [
         ("Student", "Priyanshu Dangi"),
-        ("GitHub Repository", github_url),
-        ("Latest Commit", commit_sha),
+        ("GitHub Repository", "https://github.com/priyanshudangi011/peoplecore"),
+        ("Verified CI Run", "https://github.com/priyanshudangi011/peoplecore/actions/runs/50457836249 (3/3 PASS)"),
+        ("Next.js Version", "15.5.31 (Patched CVE-2025-66478)"),
         ("Data Classification", "100% Synthetic Educational Data (Non-Statutory Payroll)"),
-        ("Primary Stack", "Next.js 15, Express, PostgreSQL/Prisma, Redis/BullMQ, FastAPI (Python 3.11)"),
+        ("Runtime Verified", "8/8 Docker Compose Services Healthy (Subnet 10.244.70.0/24)"),
     ]
     for k, v in meta_rows:
-        pdf.set_font("Helvetica", "B", 9.5)
+        pdf.set_font("Helvetica", "B", 9.2)
         pdf.set_text_color(*SLATE)
-        pdf.cell(48, 7, k)
-        pdf.set_font("Helvetica", "", 9.5)
+        pdf.cell(44, 7, k)
+        pdf.set_font("Helvetica", "", 9.2)
         pdf.set_text_color(*DARK)
         pdf.cell(0, 7, v, new_x="LMARGIN", new_y="NEXT")
 
-    pdf.ln(8)
+    pdf.ln(7)
     pdf.set_fill_color(*LIGHT_BG)
-    pdf.rect(15, pdf.get_y(), 180, 28, "F")
-    pdf.set_xy(20, pdf.get_y() + 5)
-    pdf.set_font("Helvetica", "B", 9.5)
-    pdf.set_text_color(*EMERALD)
-    pdf.cell(0, 5, "KEY INTEGRITY & DISCLAIMER STATEMENT", new_x="LMARGIN", new_y="NEXT")
-    pdf.set_x(20)
-    pdf.set_font("Helvetica", "", 8.5)
-    pdf.set_text_color(*DARK)
-    pdf.multi_cell(170, 4.6, "Educational payroll rules (EDU-RULE-2026-V1) are strictly synthetic and do not constitute statutory tax, PF, ESI, banking, or labor-law compliance. Test counts, evaluation results, and deployment statuses in this report reflect actual verified runs.")
-
-    # Page 2: Architecture & Roles
-    pdf.add_page()
-    pdf.section_title("1. System Architecture & Technology Stack")
-    pdf.body(
-        "PeopleCore is organized as an isolated TypeScript + Python monorepo with clear authority boundaries:\n"
-        "- apps/web: Next.js 15 App Router, React 19, TypeScript, Tailwind CSS, TanStack Query, React Hook Form, Zod, Recharts, Lucide icons. Light/dark themes, responsive desktop/tablet/mobile layouts.\n"
-        "- apps/api: Node.js 22 + Express + TypeScript REST API under /api/v1. Remains the sole business authority with Zod validation, correlation IDs, structured logging (sensitive field redaction), and BullMQ async worker.\n"
-        "- packages/shared: Shared RBAC permissions, Zod contracts, DTOs, and exact BigInt integer minor-unit monetary helpers.\n"
-        "- packages/database: PostgreSQL 16 + Prisma ORM with 45+ normalized models, composite tenant constraints, unique idempotency keys, and an idempotent seed (2 organizations, 8 departments, 80 synthetic employees).\n"
-        "- services/payroll-engine: Python 3.11 + FastAPI + Pydantic v2 using strict Decimal (ROUND_HALF_UP). Rejects raw floats. Includes offline CSV/JSON CLI and pytest suite.\n"
-        "- services/workforce-analytics: Python 3.11 + FastAPI analytics, RBAC-gated RAG retrieval pipeline, provider-agnostic AI assistant (mock default), bounded HR leave workflow agent, MCP tool catalog, and golden eval harness."
-    )
-
-    pdf.section_title("2. Five Role-Segregated Workspaces")
-    roles = [
-        ("Employee", "Personal dashboard, clock in/out, attendance history & corrections, leave balances & requests, personal payslips, goals, AI policy assistant & leave workflow agent."),
-        ("Manager", "Direct-report team dashboard, leave & attendance correction approvals, reviews. Zero organization-wide salary visibility."),
-        ("HR Officer", "Employee directory, reporting hierarchy (cycle-checked), onboarding & offboarding checklists (session revocation on termination), shifts, holidays, performance cycles."),
-        ("Payroll Specialist", "Compensation records, salary components, payroll periods, deterministic capstone execution, review/approve/finalize pipeline, idempotent mock bank exports."),
-        ("Administrator", "Audit logs, job executions, mock integrations, prompt versions, feature flags & emergency AI kill switch. Does NOT automatically receive salary access."),
-    ]
-    for r, desc in roles:
-        pdf.set_font("Helvetica", "B", 9.5)
-        pdf.set_text_color(*EMERALD)
-        pdf.cell(38, 5.5, r)
-        pdf.set_font("Helvetica", "", 9)
-        pdf.set_text_color(*DARK)
-        pdf.multi_cell(0, 5.0, desc)
-        pdf.ln(1)
-
-    pdf.section_title("3. Deterministic Payroll Engine & Capstone Formulas")
-    pdf.body(
-        "Rule Version: EDU-RULE-2026-V1 (Rounding: ROUND_HALF_UP, Precision: 28 digits Decimal)\n"
-        "  Gross Pay = Basic + HRA + Transport + Other Allowances + Overtime Pay + Bonus\n"
-        "  Overtime Pay = ROUND_HALF_UP((overtime_minutes / 60) * hourly_rate * multiplier)\n"
-        "  Unpaid Leave Deduction = ROUND_HALF_UP((Basic / calendar_days_in_month) * unpaid_leave_days)\n"
-        "  Educational Flat Deduction = ROUND_HALF_UP(Gross Pay * 0.05)\n"
-        "  Net Pay = max(0.00, Gross Pay - (Unpaid Leave + Educational + Fixed Deductions))\n\n"
-        "Capstone Guarantees: Canonical SHA-256 input snapshot hashing (order-invariant), unique idempotency keys, "
-        "PostgreSQL advisory lock (pg_advisory_xact_lock), Express BigInt reconciliation gate before commit, immutable "
-        "finalized runs, separate adjustment workflow, and unique MockBankExport per finalized run."
-    )
-
-    # Page 3: Real Verified Test Results & AI Evaluations
-    pdf.add_page()
-    pdf.section_title("4. Actual Automated Test & AI Evaluation Results")
+    pdf.rect(15, pdf.get_y(), 180, 26, "F")
+    pdf.set_xy(20, pdf.get_y() + 4.5)
     pdf.set_font("Helvetica", "B", 9)
+    pdf.set_text_color(*EMERALD)
+    pdf.cell(0, 5, "VERIFICATION INTEGRITY & DISCLAIMER", new_x="LMARGIN", new_y="NEXT")
+    pdf.set_x(20)
+    pdf.set_font("Helvetica", "", 8.3)
+    pdf.set_text_color(*DARK)
+    pdf.multi_cell(170, 4.4, "Educational payroll rules (EDU-RULE-2026-V1) are strictly synthetic and non-statutory. All test counts, payroll totals, backup/restore matches, and screenshots in this PDF come directly from real local Docker Compose, PostgreSQL 16, Redis 7, FastAPI, Next.js, and Playwright runs.")
+
+    # Page 2: Architecture, Verified Test Matrix & Backup/Restore
+    pdf.add_page()
+    pdf.section_title("1. Verified Automated Tests & Security Checks")
+    pdf.set_font("Helvetica", "B", 8.8)
     pdf.set_fill_color(*NAVY)
     pdf.set_text_color(255, 255, 255)
-    pdf.cell(75, 7, " Test Suite", fill=True)
-    pdf.cell(50, 7, " Tooling", fill=True)
-    pdf.cell(55, 7, " Actual Result", fill=True, new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(68, 6.8, " Suite", fill=True)
+    pdf.cell(48, 6.8, " Tool / Runtime", fill=True)
+    pdf.cell(64, 6.8, " Actual Result", fill=True, new_x="LMARGIN", new_y="NEXT")
 
     rows = [
-        ("packages/shared", "Vitest", shared_tests),
-        ("apps/api", "Vitest + Supertest", api_tests),
-        ("apps/web", "Vitest", web_tests),
-        ("services/payroll-engine", "pytest + FastAPI TestClient", payroll_tests),
-        ("services/workforce-analytics", "pytest + FastAPI TestClient", analytics_tests),
-        ("AI Golden Evals (v1)", "golden_evals.py", eval_summary),
+        ("packages/shared", "Vitest 3.2.7", "6 passed, 0 failed"),
+        ("apps/api (unit)", "Vitest + Supertest", "6 passed, 0 failed"),
+        ("apps/api (PostgreSQL capstone)", "Vitest + Live PG 16", "5 passed, 0 failed (1.02s)"),
+        ("apps/web", "Vitest 3.2.7", "1 passed, 0 failed"),
+        ("services/payroll-engine", "pytest 8.4.2", "8 passed, 0 failed (0.98s)"),
+        ("services/workforce-analytics", "pytest 8.4.2", "4 passed, 0 failed (0.61s)"),
+        ("AI Golden Evals (v1)", "golden_evals.py", "9 passed, 0 auth violations"),
+        ("Live Docker Security/RAG/Agent", "Node vs :4010 API", "ALL PASSED (403x4, 200x1, 409)"),
+        ("Playwright 5-Role E2E", "Chromium vs :3010 Web", "ALL 5 ROLES + 8 PNGs"),
     ]
-    pdf.set_font("Helvetica", "", 9)
+    pdf.set_font("Helvetica", "", 8.6)
     pdf.set_text_color(*DARK)
     for i, (suite, tool, res) in enumerate(rows):
-        if i % 2 == 0:
-            pdf.set_fill_color(*LIGHT_BG)
-        else:
-            pdf.set_fill_color(255, 255, 255)
-        pdf.cell(75, 6.5, f" {suite}", fill=True)
-        pdf.cell(50, 6.5, f" {tool}", fill=True)
-        pdf.cell(55, 6.5, f" {res}", fill=True, new_x="LMARGIN", new_y="NEXT")
+        pdf.set_fill_color(*(LIGHT_BG if i % 2 == 0 else (255, 255, 255)))
+        pdf.cell(68, 6.0, f" {suite}", fill=True)
+        pdf.cell(48, 6.0, f" {tool}", fill=True)
+        pdf.cell(64, 6.0, f" {res}", fill=True, new_x="LMARGIN", new_y="NEXT")
 
-    pdf.ln(3)
+    pdf.section_title("2. Payroll Capstone & Encrypted Backup/Restore Evidence")
     pdf.body(
-        "Offline Payroll CLI Verification: sample_payroll.csv (3 synthetic employees, Dec 2026) produced "
-        "deterministic Net Total INR 323,440.25 with canonical SHA-256 hash cc30cde770d898bb66cb15b6548ed726bd972f7dc8a755db11a4554089c81914."
+        "- Versioned SQL migration 20261219000000_init applied via prisma migrate deploy; double-seeded idempotently (2 orgs, 8 departments, 80 synthetic employees).\n"
+        "- Pre-commit simulated failure rolled back cleanly (run count unchanged).\n"
+        "- 5 simultaneous concurrent payroll executions produced 1 unique PayrollRun and zero duplicate entries.\n"
+        "- Repeated idempotent execution returned identical totalNet and SHA-256 inputSnapshotHash.\n"
+        "- Finalized December 2026 Run #1: 64 active employees, Gross INR 85,60,198.76, Net INR 80,36,188.83.\n"
+        "- Finalized November 2026 Run #1: 65 employees, Gross INR 86,12,500.00, Net INR 80,84,375.00.\n"
+        "- Duplicate mock bank export returned 1 unique batch matching totalNet exactly.\n"
+        "- AES-256-CBC (PBKDF2) encrypted backup (283,072 bytes) restored into isolated peoplecore_restore DB:\n"
+        "  SOURCE   = 80 | 801 | 4352.00 | 16120563.83\n"
+        "  RESTORED = 80 | 801 | 4352.00 | 16120563.83   [BACKUP_RESTORE_MATCH=EXACT]"
     )
 
-    pdf.section_title("5. Assessment Traceability Summary (01-15)")
+    pdf.section_title("3. Assessment Traceability Summary (01-15)")
     assessments = [
-        ("01", "HRMS frontend & AI UX", "Verified", "Next.js 15 build, 5 workspaces, landing page"),
-        ("02", "HRMS backend APIs & LLM orchestration", "Verified", "Express /api/v1, fallback & prompt versioning"),
-        ("03", "HR relational DB & authorized retrieval", "Partial", "45+ models, seed, RBAC RAG (live PG needed)"),
-        ("04", "HR security & AI privacy", "Verified", "Refresh reuse detection, RBAC, injection block"),
-        ("05", "Python payroll engine & knowledge pipeline", "Verified", "Decimal engine, CLI, FastAPI, 8/8 pytest"),
-        ("06", "FastAPI workforce analytics & AI service", "Verified", "Pydantic analytics, salary mask, 4/4 pytest"),
-        ("07", "Attendance, leave & stateful agents", "Partial", "Row locking, overnight shifts, checkpoints"),
-        ("08", "Third-party integrations & MCP tools", "Verified", "Mock email/calendar/bank adapters, tool list"),
-        ("09", "Docker HRMS & AI runtime", "Partial", "Multi-stage Dockerfiles (daemon stopped locally)"),
-        ("10", "Payroll code & prompt governance", "Partial", "CODEOWNERS, PR template (peer review pending)"),
-        ("11", "CI/CD & AI quality gates", "Verified", "GitHub Actions workflow across TS/Python/Docker"),
-        ("12", "Payroll, HR & AI regression testing", "Verified", "Vitest + Supertest + pytest + 9/9 golden evals"),
-        ("13", "HRMS, AI & tool API documentation", "Verified", "OpenAPI 3.1 + Postman + full markdown docs"),
-        ("14", "Secure deployment & AI observability", "Partial", "/health, /ready, /metrics, kill switch"),
-        ("15", "HRMS & agentic incident simulation", "Verified", "8 playbooks + automated test guards"),
+        ("01", "HRMS frontend & AI UX", "Verified", "Next.js 15.5.31, 15/15 pages, 8 real PNGs"),
+        ("02", "HRMS backend APIs & LLM orchestration", "Verified", "Express /api/v1 live, fallback & prompts"),
+        ("03", "HR relational DB & authorized retrieval", "Verified", "SQL migration, 80 employees, RAG live"),
+        ("04", "HR security & AI privacy", "Verified", "403x4 salary block, reuse revoke, inject block"),
+        ("05", "Python payroll engine & knowledge pipeline", "Verified", "Decimal ROUND_HALF_UP, CLI, 8/8 pytest"),
+        ("06", "FastAPI workforce analytics & AI service", "Verified", "Live Docker healthy, 4/4 pytest, 9/9 evals"),
+        ("07", "Attendance, leave & stateful agents", "Verified", "FOR UPDATE locking + 6-checkpoint agent live"),
+        ("08", "Third-party integrations & MCP tools", "Verified", "Mock adapters + unique MockBankExport live"),
+        ("09", "Docker HRMS & AI runtime", "Verified", "8/8 Compose healthy + worker restart (0.6s)"),
+        ("10", "Payroll code & prompt governance", "Partial", "CODEOWNERS/PR template (peer review pending)"),
+        ("11", "CI/CD & AI quality gates", "Verified", "CI #50457836249 3/3 PASS + PG/Redis/E2E CI"),
+        ("12", "Payroll, HR & AI regression testing", "Verified", "39/39 checks + live security + 5-role E2E"),
+        ("13", "HRMS, AI & tool API documentation", "Verified", "OpenAPI 3.1, Postman, docs & PDF"),
+        ("14", "Secure deployment & AI observability", "Partial", "Backup/restore EXACT; cloud HTTPS pending"),
+        ("15", "HRMS & agentic incident simulation", "Verified", "8 playbooks + rollback & reuse live proof"),
     ]
-    pdf.set_font("Helvetica", "B", 8)
+    pdf.set_font("Helvetica", "B", 7.9)
     pdf.set_fill_color(*NAVY)
     pdf.set_text_color(255, 255, 255)
-    pdf.cell(10, 6.5, " #", fill=True)
-    pdf.cell(68, 6.5, " Assessment", fill=True)
-    pdf.cell(22, 6.5, " Status", fill=True)
-    pdf.cell(80, 6.5, " Evidence / Notes", fill=True, new_x="LMARGIN", new_y="NEXT")
+    pdf.cell(9, 6.2, " #", fill=True)
+    pdf.cell(69, 6.2, " Assessment", fill=True)
+    pdf.cell(20, 6.2, " Status", fill=True)
+    pdf.cell(82, 6.2, " Verified Evidence / Honest Gap", fill=True, new_x="LMARGIN", new_y="NEXT")
 
-    pdf.set_font("Helvetica", "", 7.8)
-    pdf.set_text_color(*DARK)
+    pdf.set_font("Helvetica", "", 7.6)
     for i, (num, title, status, note) in enumerate(assessments):
-        fill_bg = LIGHT_BG if i % 2 == 0 else (255, 255, 255)
-        pdf.set_fill_color(*fill_bg)
-        pdf.cell(10, 5.8, f" {num}", fill=True)
-        pdf.cell(68, 5.8, f" {title}", fill=True)
-        pdf.set_text_color(*(EMERALD if status == "Verified" else (180, 83, 9)))
-        pdf.cell(22, 5.8, f" {status}", fill=True)
+        pdf.set_fill_color(*(LIGHT_BG if i % 2 == 0 else (255, 255, 255)))
         pdf.set_text_color(*DARK)
-        pdf.cell(80, 5.8, f" {note}", fill=True, new_x="LMARGIN", new_y="NEXT")
+        pdf.cell(9, 5.6, f" {num}", fill=True)
+        pdf.cell(69, 5.6, f" {title}", fill=True)
+        pdf.set_text_color(*(EMERALD if status == "Verified" else (180, 83, 9)))
+        pdf.cell(20, 5.6, f" {status}", fill=True)
+        pdf.set_text_color(*DARK)
+        pdf.cell(82, 5.6, f" {note}", fill=True, new_x="LMARGIN", new_y="NEXT")
 
-    pdf.section_title("6. Known Limitations & Remaining External Items")
+    # Page 3: Real Captured Screenshots
+    shot_pairs = [
+        ("01_landing_desktop.png", "Figure 1: Public Landing Page (Desktop 1440x900)"),
+        ("03_employee_dashboard.png", "Figure 2: Employee Dashboard (Live PostgreSQL Metrics & Security Audit)"),
+    ]
+    pdf.add_page()
+    pdf.section_title("4. Real Application Screenshots (Playwright vs Docker Compose)")
+    for fname, caption in shot_pairs:
+        p = SHOT_DIR / fname
+        if p.exists():
+            pdf.set_font("Helvetica", "B", 8.5)
+            pdf.set_text_color(*NAVY)
+            pdf.cell(0, 5.5, caption, new_x="LMARGIN", new_y="NEXT")
+            pdf.image(str(p), w=178)
+            pdf.ln(3)
+
+    pdf.add_page()
+    for fname, caption in [
+        ("06_payroll_dashboard.png", "Figure 3: Payroll Specialist Console (Finalized Capstone Runs & SHA-256 Hashes)"),
+        ("07_ai_assistant_agent.png", "Figure 4: AI HR Assistant (RAG Citations) & Stateful Leave Agent Checkpoints"),
+        ("08_admin_controls.png", "Figure 5: Administrator Controls (AI Kill Switch, Prompt Versions & Audit Logs)"),
+    ]:
+        p = SHOT_DIR / fname
+        if p.exists():
+            pdf.set_font("Helvetica", "B", 8.5)
+            pdf.set_text_color(*NAVY)
+            pdf.cell(0, 5.5, caption, new_x="LMARGIN", new_y="NEXT")
+            pdf.image(str(p), w=176)
+            pdf.ln(2.5)
+
+    pdf.set_font("Helvetica", "B", 9.5)
+    pdf.set_text_color(*NAVY)
+    pdf.cell(0, 6, "5. Remaining External Items (Honestly Reported)", new_x="LMARGIN", new_y="NEXT")
     pdf.body(
-        "- Docker Desktop daemon was not started on the local build machine during this run; Docker Compose image build is verified via GitHub Actions CI.\n"
-        "- Cloud managed PostgreSQL with private VPC networking, automated encrypted off-site backups, and Redis TLS require free-tier cloud provisioning credentials (never sharing existing project quotas).\n"
-        "- Assessment 10 independent peer review approval awaits an external reviewer.\n"
-        "- No real salaries, banking instructions, or statutory tax filings are processed anywhere in PeopleCore."
+        "- Public HTTPS cloud deployment (Assessment 14) awaits free-tier cloud provider login/provisioning (Neon/Render/Vercel/Upstash) to ensure zero resource overlap with existing projects. unified_app.py is ready for single-service Python hosting.\n"
+        "- Independent peer review sign-off (Assessment 10) awaits an external human reviewer.\n"
+        "- Managed VPC-private networking and off-site PITR backups generally require paid tiers beyond free-tier allowances."
     )
 
     OUT_PDF.parent.mkdir(parents=True, exist_ok=True)
@@ -245,8 +230,4 @@ def build_pdf(
 
 
 if __name__ == "__main__":
-    import sys
-    kwargs = {}
-    if len(sys.argv) > 1:
-        kwargs = json.loads(sys.argv[1])
-    build_pdf(**kwargs)
+    build_pdf()

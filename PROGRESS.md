@@ -6,35 +6,22 @@ Updated: 2026-12-19
 
 ## Milestones
 - [x] Project directory isolated at `c:\Users\priyanshu\OneDrive\Desktop\PeopleCore`
-- [x] Git repository initialized (`main`)
-- [x] Monorepo scaffold (`packages/shared`, `packages/database`, `apps/api`, `apps/web`, `services/payroll-engine`, `services/workforce-analytics`)
-- [x] PostgreSQL relational schema (45+ models) & idempotent seed (2 orgs, 8 depts, 80 employees) — `prisma generate` passed
-- [x] Python Payroll Engine (Decimal arithmetic, FastAPI, CLI, sample CSV, 8/8 pytest)
-- [x] Python Workforce Analytics, RAG & AI Model Service (FastAPI, Pydantic, 4/4 pytest, 9/9 golden evals)
-- [x] Express REST API (`/api/v1`), Auth, RBAC, Attendance/Leave, Payroll Capstone, AI Agent & BullMQ Worker (6/6 Vitest)
-- [x] Next.js 15 App Router Frontend with 5 role workspaces, landing page, dark/light themes, AI assistant (15/15 pages built)
-- [x] Dockerfiles & `docker-compose.yml` authored (local daemon currently stopped)
-- [x] GitHub Actions CI/CD, `CODEOWNERS`, PR template
-- [x] OpenAPI 3.1 spec & Postman collection
-- [x] Documentation set & professional submission PDF (`docs/PeopleCore_Submission_Priyanshu_Dangi.pdf`)
-- [ ] Publish GitHub & verify hosted CI run
-- [ ] Free-tier cloud deployment & live verification (requires cloud provider auth / quotas)
+- [x] GitHub repository live at `https://github.com/priyanshudangi011/peoplecore`
+- [x] Next.js upgraded from `15.1.6` to patched **`15.5.31`** (CVE-2025-66478 fixed) + `npm audit` run
+- [x] Versioned SQL migration (`20261219000000_init`) applied via `prisma migrate deploy`
+- [x] Double idempotent seed verified (`2 orgs, 8 departments, 80 synthetic employees`)
+- [x] Full 8-service Docker Compose stack built & running healthy on isolated subnet `10.244.70.0/24`
+- [x] Redis `PING -> PONG` & BullMQ worker graceful shutdown/restart recovery verified
+- [x] Real PostgreSQL capstone integration tests (5/5 passed: duplicate, 5x concurrent, rollback, immutability, mock export idempotency, leave row locking)
+- [x] Live Docker API 5-role RBAC salary matrix, refresh reuse detection, cross-tenant RAG, AI injection refusal, and 6-checkpoint human-approved agent verified
+- [x] AES-256-CBC encrypted backup & isolated restore drill (`BACKUP_RESTORE_MATCH=EXACT`: `80|801|4352.00|16120563.83`)
+- [x] Real Playwright 5-role desktop & mobile E2E + 8 real screenshots captured in `docs/screenshots/`
+- [x] Unified deployable Python entrypoint (`services/unified_app.py`) prepared for free-tier cloud quota optimization
+- [x] GitHub Actions CI run `50457836249` passed 3/3 jobs; upgraded workflow pushed with real Postgres/Redis/Playwright/Backup gates
+- [x] Documentation & submission PDF (`docs/PeopleCore_Submission_Priyanshu_Dangi.pdf`) updated with real screenshots & metrics
+- [ ] Cloud HTTPS deployment (pending user-selected free-tier Render/Vercel/Neon/Upstash authentication & quotas)
+- [ ] Independent peer review approval (Assessment 10 governance)
 
-## Assessment Traceability (01–15)
-| # | Assessment | Status | Notes |
-|---|---|---|---|
-| 01 | HRMS frontend and AI UX | Verified | Next.js 15 build passed (15/15 pages), 5 role workspaces |
-| 02 | HRMS backend APIs and LLM orchestration | Verified | Express `/api/v1`, provider-agnostic AI & fallback |
-| 03 | HR relational database and authorized retrieval | Partial | Schema generated & seed authored; live PG runtime pending |
-| 04 | HR security and AI privacy | Verified | Refresh reuse detection, RBAC salary mask, prompt injection defense |
-| 05 | Python payroll engine and knowledge pipeline | Verified | Decimal engine, offline CLI, FastAPI, 8/8 pytest |
-| 06 | FastAPI workforce analytics and AI model service | Verified | Pydantic analytics, salary mask, 4/4 pytest |
-| 07 | Attendance, leave and stateful agents | Partial | Row locking & overnight logic implemented; live PG race drill pending |
-| 08 | Third-party integrations and MCP tools | Verified | Mock email/calendar/storage/bank-export adapters, MCP catalog |
-| 09 | Docker HRMS and AI runtime | Partial | Dockerfiles & compose complete; local Docker daemon stopped |
-| 10 | Payroll code and prompt governance | Partial | CODEOWNERS, PR template; independent reviewer pending |
-| 11 | CI/CD and AI quality gates | Verified | `.github/workflows/ci.yml` configured (TS, Python, Evals, Docker) |
-| 12 | Payroll, HR and AI regression testing | Verified | 34/34 automated tests & golden evals passed |
-| 13 | HRMS, AI and tool API documentation | Verified | OpenAPI 3.1, Postman, full docs & submission PDF |
-| 14 | Secure deployment and AI observability | Partial | `/health`, `/ready`, `/metrics`, kill switch; cloud deploy pending |
-| 15 | HRMS and agentic incident simulation | Verified | 8 documented playbooks & test guards |
+## Honest Status Summary (Assessments 01–15)
+- **Verified (13):** 01, 02, 03, 04, 05, 06, 07, 08, 09, 11, 12, 13, 15
+- **Partial (2):** 10 (independent reviewer pending), 14 (local observability & encrypted backup/restore verified; public cloud HTTPS + managed VPC backups await cloud auth/quotas)

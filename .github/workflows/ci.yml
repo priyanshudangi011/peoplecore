@@ -7,23 +7,103 @@ on:
     branches: [main]
 
 jobs:
-  typescript-gates:
-    name: TypeScript Build, Typecheck & Unit Tests
+  typescript-and-integration:
+    name: TypeScript, Security Audit, PostgreSQL & Redis Integration
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: peoplecore
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: peoplecore_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U peoplecore -d peoplecore_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://peoplecore:ci_test_password@localhost:5432/peoplecore_ci
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci-access-secret-peoplecore-test-only-32chars
+      JWT_REFRESH_SECRET: ci-refresh-secret-peoplecore-test-only-32chars
+      INTERNAL_SERVICE_TOKEN: ci-internal-service-token-test-only
+      SEED_DEMO_PASSWORD: DemoEval#2026!
+      SEED_PRIVILEGED_PASSWORD: SynthRole#2026!
+      BACKUP_PASSPHRASE: ci-backup-passphrase-only
+
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm install
-      - run: npm run db:generate
-      - run: npm run build:shared
-      - run: npm run build:db
-      - run: npm run build:api
-      - run: npm run build:web
-      - run: npm run typecheck
-      - run: npm test
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Dependency security audit (critical threshold)
+        run: npm audit --omit=dev --audit-level=critical
+
+      - name: Generate Prisma client
+        run: npm run db:generate
+
+      - name: Apply schema & run idempotent seed (twice to verify idempotency)
+        run: |
+          npx prisma db push --schema=packages/database/prisma/schema.prisma --skip-generate
+          npm run db:seed
+          npm run db:seed
+
+      - name: Build all packages & web app
+        run: |
+          npm run build:shared
+          npm run build:db
+          npm run build:api
+          npm run build:web
+
+      - name: Typecheck all workspaces
+        run: npm run typecheck
+
+      - name: Unit tests (shared, api, web)
+        run: npm test
+
+      - name: Real PostgreSQL capstone & concurrency integration tests
+        env:
+          RUN_PG_INTEGRATION: 'true'
+        run: npm run test --workspace=@peoplecore/api -- src/integration/capstone.integration.test.ts
+
+      - name: Verify Redis connectivity
+        run: |
+          node -e "import('ioredis').then(async ({Redis}) => { const r = new Redis(process.env.REDIS_URL); const p = await r.ping(); console.log('Redis PING:', p); if (p !== 'PONG') process.exit(1); await r.quit(); })"
+
+      - name: Encrypted backup & isolated restore verification drill
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client openssl
+          chmod +x docker/backup.sh
+          ./docker/backup.sh
+          ENC_FILE=$(ls backups/*.dump.enc | head -n 1)
+          openssl enc -d -aes-256-cbc -pbkdf2 -in "$ENC_FILE" -out backups/restore.dump -pass env:BACKUP_PASSPHRASE
+          PGPASSWORD=ci_test_password createdb -h localhost -U peoplecore peoplecore_restore
+          PGPASSWORD=ci_test_password pg_restore -h localhost -U peoplecore -d peoplecore_restore --no-owner --no-privileges backups/restore.dump
+          echo "=== Comparing source vs restored counts & payroll totals ==="
+          SRC=$(PGPASSWORD=ci_test_password psql -h localhost -U peoplecore -d peoplecore_ci -t -A -c "SELECT (SELECT count(*) FROM \"Employee\"), (SELECT count(*) FROM \"AttendanceRecord\"), (SELECT coalesce(sum(\"totalNet\"),0) FROM \"PayrollRun\");")
+          DST=$(PGPASSWORD=ci_test_password psql -h localhost -U peoplecore -d peoplecore_restore -t -A -c "SELECT (SELECT count(*) FROM \"Employee\"), (SELECT count(*) FROM \"AttendanceRecord\"), (SELECT coalesce(sum(\"totalNet\"),0) FROM \"PayrollRun\");")
+          echo "SOURCE: $SRC"
+          echo "RESTORED: $DST"
+          test "$SRC" = "$DST"
+          echo "Backup & isolated restore match verified!"
 
   python-gates:
     name: Python Payroll Engine, Analytics & AI Golden Evals
@@ -33,11 +113,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Payroll Engine Tests
+      - name: Payroll Engine pytest & CLI check
         working-directory: services/payroll-engine
         run: |
           pip install -r requirements.txt
           pytest -v
+          python cli.py --input sample_data/sample_payroll.csv --output /tmp/cli_out.json --year 2026 --month 12
       - name: Workforce Analytics, RAG & Golden Evals
         working-directory: services/workforce-analytics
         run: |
@@ -45,10 +126,102 @@ jobs:
           pytest -v
           PYTHONPATH=. python evals/golden_evals.py
 
+  playwright-e2e:
+    name: Playwright 5-Role Desktop & Mobile E2E + Screenshots
+    runs-on: ubuntu-latest
+    needs: [typescript-and-integration, python-gates]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: peoplecore
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: peoplecore_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U peoplecore -d peoplecore_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://peoplecore:ci_test_password@localhost:5432/peoplecore_e2e
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: e2e-access-secret-peoplecore-test-only-32chars
+      JWT_REFRESH_SECRET: e2e-refresh-secret-peoplecore-test-only-32chars
+      INTERNAL_SERVICE_TOKEN: e2e-internal-service-token
+      PAYROLL_SERVICE_URL: http://127.0.0.1:8001
+      ANALYTICS_SERVICE_URL: http://127.0.0.1:8002
+      CORS_ORIGINS: http://localhost:3000,http://127.0.0.1:3000
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      SEED_DEMO_PASSWORD: DemoEval#2026!
+      SEED_PRIVILEGED_PASSWORD: SynthRole#2026!
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Node & Python deps + Playwright Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          pip install -r services/payroll-engine/requirements.txt
+
+      - name: Build, migrate & seed
+        run: |
+          npm run db:generate
+          npx prisma db push --schema=packages/database/prisma/schema.prisma --skip-generate
+          npm run db:seed
+          npm run build:shared
+          npm run build:db
+          npm run build:api
+          npm run build:web
+
+      - name: Start Python services, Express API & Next.js Web
+        run: |
+          uvicorn main:app --app-dir services/payroll-engine --port 8001 &
+          uvicorn main:app --app-dir services/workforce-analytics --port 8002 &
+          node apps/api/dist/server.js &
+          npm run start --workspace=@peoplecore/web &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:4000/ready && curl -sf http://127.0.0.1:3000/ >/dev/null && curl -sf http://127.0.0.1:8001/health && curl -sf http://127.0.0.1:8002/health; then
+              echo "All services ready!"
+              break
+            fi
+            sleep 2
+          done
+
+      - name: Run 5-role Playwright E2E & capture screenshots
+        run: node tests/e2e/peoplecore.e2e.mjs
+
+      - name: Upload real Playwright screenshots artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: peoplecore-e2e-screenshots
+          path: docs/screenshots/*.png
+          retention-days: 30
+
   docker-build-gate:
     name: Docker Image Builds
     runs-on: ubuntu-latest
-    needs: [typescript-gates, python-gates]
+    needs: [typescript-and-integration, python-gates]
     steps:
       - uses: actions/checkout@v4
       - run: docker compose build
